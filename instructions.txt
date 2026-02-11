@@ -1,0 +1,52 @@
+To use the Math Solver script, you need to follow these installation steps:
+
+**Step 1: Install Python**
+
+If you don't have Python installed, download and install it from the official website: https://www.python.org/downloads/
+
+Make sure to check the box that says "Add Python to PATH" during installation.
+
+**Step 2: Install Tesseract OCR**
+
+The script uses Tesseract to read text from images. You need to install it on your system.
+
+1.  Download the Tesseract installer for Windows from here: https://github.com/UB-Mannheim/tesseract/wiki
+2.  Run the installer. It is recommended to install it in the default location (C:\Program Files\Tesseract-OCR).
+3.  **Important:** During the installation, make sure to select the "Add Tesseract to system PATH" option. If you don't do this, you will need to manually add the Tesseract installation directory to your system's PATH environment variable.
+
+**Step 3: Install the required Python libraries**
+
+1.  Open a command prompt (cmd.exe).
+2.  Navigate to the project directory where you have the `math_solver.py` and `requirements.txt` files.
+3.  Run the following command to install the necessary Python libraries:
+
+    ```
+    pip install -r requirements.txt
+    ```
+
+**Step 4: Run the script**
+
+Once everything is installed, you can run the script from the command prompt:
+
+```
+python math_solver.py
+```
+
+This will open a window with a "Take Screenshot" button. Click the button, and then click and drag to select the area of the screen containing the math equation. The result will be displayed in the window.
+
+**Step 5: Create the executable (optional)**
+
+If you want to create a standalone executable (.exe) file, you can use PyInstaller.
+
+1.  Make sure you have PyInstaller installed (it's in the `requirements.txt` file).
+2.  Open a command prompt in the project directory.
+3.  Run the following command:
+
+    ```
+    pyinstaller --onefile --windowed --add-data "C:/Program Files/Tesseract-OCR/tessdata;tessdata" math_solver.py
+    ```
+    *   `--onefile`: This packages everything into a single .exe file.
+    *   `--windowed`: This tells PyInstaller that this is a GUI application and not a command-line one.
+    *   `--add-data "C:/Program Files/Tesseract-OCR/tessdata;tessdata"`: This is important. It bundles the Tesseract language data with your application. **You might need to change the path `C:/Program Files/Tesseract-OCR/tessdata` if you installed Tesseract in a different location.**
+
+4.  PyInstaller will create a `dist` folder. Inside, you will find `math_solver.exe`. You can now run this file to use the application. Remember that the machine running the .exe still needs to have Tesseract OCR installed.
