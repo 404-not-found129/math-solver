@@ -4,6 +4,10 @@ import pyautogui
 import pytesseract
 from PIL import Image, ImageTk
 import numexpr
+import io
+import os
+import shutil
+import subprocess
 
 # If tesseract is not in your PATH, include the following line
 # pytesseract.pytesseract.tesseract_cmd = r'<full_path_to_your_tesseract_executable>'
@@ -74,7 +78,24 @@ class MathSolverApp:
 
     def start_screenshot(self):
         self.root.withdraw()
+        # On Wayland (Hyprland, Sway, GNOME, KDE) apps can't read the screen directly, so the
+        # overlay + pyautogui approach captures nothing. Use slurp to pick the area and grim to grab it.
+        if os.environ.get("WAYLAND_DISPLAY") and shutil.which("grim") and shutil.which("slurp"):
+            self.root.after(200, self.wayland_screenshot)
+            return
         self.screenshotter = Screenshotter(self.root, self.on_screenshot_done)
+
+    def wayland_screenshot(self):
+        try:
+            area = subprocess.run(["slurp"], capture_output=True, text=True)
+            if area.returncode != 0 or not area.stdout.strip():
+                self.root.deiconify()  # selection cancelled
+                return
+            png = subprocess.run(["grim", "-g", area.stdout.strip(), "-"], capture_output=True, check=True).stdout
+            self.on_screenshot_done(Image.open(io.BytesIO(png)))
+        except Exception as e:
+            self.root.deiconify()
+            messagebox.showerror("Screenshot failed", str(e))
 
     def on_screenshot_done(self, screenshot):
         self.root.deiconify()
